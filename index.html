@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Perkembangan Kebutuhan dan Hak Anak di SD</title>
+    <style>
+        :root {
+            --primary: #0284C7;
+            --primary-hover: #0369A1;
+            --bg-color: #F0F9FF;
+            --card-bg: #FFFFFF;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --correct: #059669;
+            --wrong: #DC2626;
+            --border: #E0F2FE;
+            --option-letter: #EF4444; /* Warna merah untuk huruf opsi sesuai instruksi */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-wrapper {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 900px;
+            margin: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(2, 132, 199, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background-color: var(--primary);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            letter-spacing: 0.5px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background-color: #F8FAFC;
+            border-bottom: 2px solid var(--border);
+            font-weight: bold;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .content {
+            padding: 35px 30px;
+        }
+
+        .question {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px 20px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.05rem;
+            background-color: white;
+        }
+
+        .option-item:hover {
+            border-color: var(--primary);
+            background-color: #F0F9FF;
+        }
+
+        .option-item input {
+            margin-top: 5px;
+            margin-right: 15px;
+            transform: scale(1.3);
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        /* Styling spesifik untuk huruf opsi (A, B, C, D) menjadi warna MERAH */
+        .option-letter {
+            color: var(--option-letter);
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .option-item.correct {
+            border-color: var(--correct);
+            background-color: #ECFDF5;
+        }
+
+        .option-item.wrong {
+            border-color: var(--wrong);
+            background-color: #FEF2F2;
+        }
+
+        .feedback-box {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: none;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .feedback-box.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .feedback-box.success {
+            background-color: #D1FAE5;
+            color: #065F46;
+            border: 1px solid var(--correct);
+        }
+
+        .feedback-box.error {
+            background-color: #FEE2E2;
+            color: #991B1B;
+            border: 1px solid var(--wrong);
+        }
+
+        .controls {
+            padding: 20px 30px;
+            background-color: #F8FAFC;
+            border-top: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background-color: #E0F2FE;
+        }
+
+        .btn-check {
+            background-color: #F59E0B;
+            color: white;
+            flex-grow: 1;
+        }
+
+        .btn-check:hover:not(:disabled) {
+            background-color: #D97706;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 650px) {
+            .controls {
+                flex-direction: column;
+            }
+            .btn-check {
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-wrapper">
+        <div class="header">
+            <h1>Kuis Perkembangan Kebutuhan & Hak Anak di SD</h1>
+        </div>
+        
+        <div class="status-bar">
+            <span id="tracker">Soal 1 dari 150</span>
+            <span id="score">Skor: 0</span>
+        </div>
+
+        <div class="content">
+            <div id="question" class="question">Memuat soal...</div>
+            <div id="options" class="options">
+                </div>
+            <div id="feedback" class="feedback-box"></div>
+        </div>
+
+        <div class="controls">
+            <button id="btn-prev" class="btn btn-outline">Sebelumnya</button>
+            <button id="btn-check" class="btn btn-check">Cek Jawaban</button>
+            <button id="btn-next" class="btn btn-primary">Selanjutnya</button>
+        </div>
+    </div>
+
+    <script>
+        // Database 150 Soal Lengkap dari dokumen PDF
+        // Beberapa soal tanpa format ganda yang jelas (17, 67, 79, dll) telah dikonversi ke opsi standar 1, 2, 3.
+        const quizData = [
+            { q: "1. Kegiatan untuk mengenalkan kepada siswa baru tentang guru, kelas, tempatnya belajar, kurikulum, ruang UKS, dan fasilitas sekolah, merupakan pelaksanaan program BK di SD yaitu....", opts: { A: "pengumpulan data", B: "layanan orientasi dan pemberian informasi", C: "bimbingan pengembangan", D: "bimbingan responsif" }, ans: "B" },
+            { q: "2. Yang harus diperhatikan dalam perencanaan program bimbingan dan konseling di SD, yaitu tentang tujuan pendidikan dan karakteristik SD diantaranya...", opts: { A: "bahwa semua perencanaan program bimbingan dan konseling seyogianya berlandaskan pada tujuan dan karakteristik pendidikan di SD", B: "hendaknya tujuan perencanaan program bimbingan dan konseling di SD mengikuti rambu-rambu yang telah ditetapkan oleh pemerintah", C: "semua kegiatan yang telah di programkan oleh sekolah hendaknya mengacu pada tujuan utama pemerintah pusat", D: "tujuan pendidikan dan karakteristik SD, dalam perencanaan program bimbingan dan konseling tidak menjadi prioritas utama" }, ans: "A" },
+            { q: "3. Cara mengembangkan kemampuan berpikir kreatif, antara lain....", opts: { A: "memberikan pertanyaan terbuka", B: "guru memotivasi anak", C: "guru sebagai fasilitator", D: "mengevaluasi semua kegiatan siswa" }, ans: "A" },
+            { q: "4. Contoh kreativitas pada anak SD antara lain adalah....", opts: { A: "anak sedang main layang-layang", B: "kelincahan anak dalam menari", C: "sekelompok anak sedang berolah raga", D: "area bermain untuk anak SD" }, ans: "B" },
+            { q: "5. Hukuman harus diberikan pada anak secara...", opts: { A: "menyeluruh", B: "periodik", C: "konsekuen", D: "konsisten" }, ans: "D" },
+            { q: "6. Agama merupakan panutan hidup seseorang. Oleh karena itu....", opts: { A: "anak harus diberi hak untuk memilih agama yang dianutnya", B: "diberi kebebasan pada setiap anak dalam menganut agama", C: "perlu menanamkan agama sejak dini pada anak", D: "perlu dibekali pengertian yang bernuansa agamis" }, ans: "C" },
+            { q: "7. Yang dimaksud dengan faktor output adalah merupakan .....", opts: { A: "proses setelah anak melaksanakan kegiatan", B: "perubahan yang terjadi pada anak setelah belajar", C: "kemampuan anak sebelum mendapat pembelajaran", D: "proses selama anak mendapatkan pembelajaran" }, ans: "B" },
+            { q: "8. Disiplin diperlukan bagi anak usia SD sebagai....", opts: { A: "komunikasi", B: "penghargaan", C: "peringatan", D: "peluang" }, ans: "C" },
+            { q: "9. Disiplin di antaranya dapat memenuhi kebutuhan anak akan rasa ....", opts: { A: "aman", B: "ingin tahu", C: "memiliki", D: "dihargai" }, ans: "A" },
+            { q: "10. Salah satu prinsip belajar adalah aktivitas pembelajaran yang diciptakan harus membuat anak terlibat sepenuh hati, aktif menggunakan berbagai potensi yang dimilikinya. Yang dimaksud dari pernyataan tersebut adalah....", opts: { A: "anak akan belajar apabila memperoleh kebermaknaan dalam kehidupannya", B: "guru akan belajar apabila memperoleh kebermaknaan dalam kehidupannya", C: "anak akan berkompetisi dalam belajar melalui kegiatan-kegiatan yang menantang", D: "belajar diharapkan agar anak mencapai pertumbuhan dan perkembangan yang optimal" }, ans: "A" },
+            { q: "11. Lingkungan termasuk salah satu sumber kreativitas, karena....", opts: { A: "anak mengenal lingkungan dari mereka belajar pertama kali di bangku sekolah maupun di luar sekolah", B: "lingkungan dapat menciptakan kondisi fisik maupun sosial yang membantu seseorang untuk menghasilkan ide baru", C: "kreativitas anak itu mulai terbentuk sejak anak mengenal lingkungan di mana mereka belajar menuntut ilmu", D: "kreativitas anak akan tumbuh dan berkembang akibat faktor lingkungan di mana mereka menuntut ilmu" }, ans: "B" },
+            { q: "12. Hak anak yang dikemukakan oleh Jebb antara lain...", opts: { A: "anak harus diasuh demi keutuhan keluarga", B: "sarana anak harus di batasi", C: "tidak semua anak mendapat hak yang sama", D: "kesejahteraan anak tidak sama" }, ans: "A" },
+            { q: "13. Salah satu hak penting bagi anak adalah hak atas hidup yaitu....", opts: { A: "kehidupan yang layak", B: "menyatakan pendapat", C: "berkeyakinan", D: "kebebasan berpikir" }, ans: "A" },
+            { q: "14. Kecerdasan intelektual merupakan kemampuan yang dimiliki seseorang yang....", opts: { A: "telah mencapai kematangan pada usia tertentu", B: "dapat mengendalikan hubungan dengan orang lain", C: "dapat menangkap hubungan-hubungan tertentu untuk belajar", D: "telah memiliki kematangan dalam cara berpikirnya" }, ans: "C" },
+            { q: "15. Perkembangan moral anak pada tahap prakonvensional, adalah anak akan merasa....", opts: { A: "senang apabila diterima di lingkungannya", B: "lingkungan sebayanya merupakan tempat yang paling nyaman", C: "waspada di lingkungan yang baru dikenalnya", D: "senang dengan pujian yang diterima karena berbuat baik" }, ans: "D" },
+            { q: "16. Salah satu dari 5 norma kecerdasan emosional adalah 'mengenali emosi orang lain'. Maksud dari hal tersebut adalah....", opts: { A: "mampu mengenal terhadap perasaan yang dialaminya", B: "dapat mengendalikan emosinya", C: "dapat menjaga hubungan dengan sesama", D: "menyesuaikan sikap dan tindakan yang ditampilkan orang lain" }, ans: "D" },
+            { q: "17. Orang tua harus mengetahui betapa besar keterkaitan gizi dengan.... 1) kesehatan fisik 2) perkembangan emosi 3) perkembangan kecerdasan anak SD", opts: { A: "1 dan 2 benar", B: "1 dan 3 benar", C: "2 dan 3 benar", D: "1, 2, dan 3 benar" }, ans: "D" },
+            { q: "18. Pengertian konvensi adalah dari hasil .....", opts: { A: "perjanjian yang telah ditetapkan oleh hukum", B: "perjanjian di antara beberapa negara", C: "kesepakatan bersama pada setiap kebijakan", D: "undang-undang yang berlaku pada suatu negara" }, ans: "B" },
+            { q: "19. Salah satu penerapan inovasi pendidikan di SD adalah....", opts: { A: "guru harus selalu menciptakan suasana pembelajaran yang berlandaskan PAKEM", B: "sekolah pada awal tahun ajaran seyogyanya menyusun proposal untuk mengajukan dana pendidikan", C: "kepala sekolah harus selalu memberi contoh pada semua guru untuk mengajar tepat waktu", D: "guru dan peserta didik harus selalu bekerja sama dalam setiap langkah pembelajaran" }, ans: "A" },
+            { q: "20. Kebutuhan pokok yang sangat penting pada bayi untuk membantu perkembangannya, terutama perkembangan otak dan fisik adalah....", opts: { A: "jumlah makanan yang dimakan", B: "ASI", C: "susu botol", D: "makanan bayi siap saji" }, ans: "B" },
+            { q: "21. Bentuk pengembangan pendidikan SD secara vertikal yaitu....", opts: { A: "pendirian sekolah negeri, swasta, dan luar biasa", B: "pengembangan kualitas, relevansi, dan efisiensi pendidikan", C: "membimbing peserta didik setiap kegiatan dan mengadakan program remedial", D: "mendirikan sekolah tingkat nasional dan internasional" }, ans: "B" },
+            { q: "22. Pola tingkah laku yang dapat dipelajari dari lingkungan kelompok sebaya yang berkaitan dengan kompetisi, kecuali....", opts: { A: "terjadinya persaingan antaranggota kelompok", B: "adanya pertentangan antarkelompok sebaya", C: "adanya pertentangan dengan masyarakat sekitarnya", D: "perbedaan perilaku saat mereka di rumah dengan di sekolah" }, ans: "D" },
+            { q: "23. Kecenderungan mendorong anak laki-laki dan perempuan untuk terlibat dalam permainan yang sesuai dengan gendernya. Peran gender tersebut sangat dipengaruhi oleh....", opts: { A: "orang tua", B: "kelompok sebaya", C: "sekolah", D: "media masa" }, ans: "A" },
+            { q: "24. Interaksi antara sistem dengan lingkungan, dalam rangka perencanaan inovasi pendidikan anak sekolah dasar merupakan hubungan yang bersifat....", opts: { A: "reaktif", B: "proaktif", C: "interaktif", D: "responsif" }, ans: "C" },
+            { q: "25. Fungsi penelitian dan pengembangan menurut Sarwono perlu dilakukan karena....", opts: { A: "menggambarkan sesuatu yang terjadi di lingkungan apa adanya tanpa di buat-buat", B: "memberikan penjelasan tentang suatu fenomena yang terjadi di lingkungan", C: "untuk menilai apakah teori masih bisa digunakan untuk menjelaskan fenomena terkini", D: "dapat memprediksi kejadian yang terjadi di lingkungan" }, ans: "C" },
+            { q: "26. Contoh kebutuhan aktualisasi diri pada anak SD yang paling tepat adalah anak....", opts: { A: "ingin dipuji oleh guru dengan bajunya yang baru", B: "ingin mempunyai banyak teman", C: "berusaha rajin mengerjakan pekerjaan rumah", D: "berusaha menjadi ketua regu pramuka di sekolahnya" }, ans: "D" },
+            { q: "27. Kegiatan kelompok sebaya biasanya ditandai dengan kegiatan yang positif berikut ini, kecuali.....", opts: { A: "olah raga", B: "pencinta alam", C: "bermain kartu", D: "berkesenian" }, ans: "C" },
+            { q: "28. Makna perkembangan sosial bagi anak usia SD diantaranya, pengembangan sikap sosial. Hal tersebut dimaksudkan agar anak dapat....", opts: { A: "memberi contoh pada teman sebayanya dalam bersosialisasi", B: "bertingkah laku sesuai dengan karakter yang dimilikinya", C: "menghargai peran masing-masing teman sebayanya", D: "menyesuaikan diri dengan lingkungan sosialnya" }, ans: "D" },
+            { q: "29. Menurut Maslow dalam teori humanismenya menyebutkan bahwa motivasi manusia yang selalu ingin memenuhi kebutuhannya secara terus menerus akan memuncak sampai pada kebutuhan tertinggi yaitu kebutuhan....", opts: { A: "harga diri", B: "rasa aman", C: "aktualisasi diri", D: "afiliasi" }, ans: "C" },
+            { q: "30. Salah satu contoh indikator kesulitan belajar anak yang dinyatakan oleh Abin Syamsudin yang berkaitan dengan tugas adalah....", opts: { A: "perhatian orang tua", B: "tersedianya sarana belajar yang memadai", C: "pemberian motivasi yang maksimal", D: "intensitas latihan yang cukup" }, ans: "D" },
+            { q: "31. Anak berusaha menuntaskan tugasnya tanpa menghiraukan kesulitan yang dihadapi. Kegiatan yang dilakukan anak tersebut merupakan motivasi intrinsik....", opts: { A: "fantasi", B: "kontrol", C: "tantangan", D: "rasa ingin tahu" }, ans: "C" },
+            { q: "32. Berikut merupakan pemetaan kemampuan manusia yang dikemukakan Gadner ke dalam tujuh kategori kecerdasan antara lain yang tersebut di bawah ini, kecuali....", opts: { A: "bahasa", B: "matematika", C: "kinestik", D: "emosi" }, ans: "D" },
+            { q: "33. Rudi Hartono beberapa kali juara bulu tangkis di sekolahnya, dia kurang suka pada pelajaran matematika. Hal tersebut karena Rudi Hartono mempunyai kecerdasan....", opts: { A: "interpersonal", B: "intrapersonal", C: "matematik-logika", D: "kinestetik" }, ans: "D" },
+            { q: "34. Abin Syamsuddin menyampaikan pengertian belajar, yaitu bahwa belajar merupakan....", opts: { A: "suatu proses yang terjadi dalam seseorang sehingga orang tersebut dapat menentukan sikapnya", B: "hasil yang didapat seseorang setelah mengalami pengalamannya", C: "adanya perubahan tingkah laku yang disebabkan karena adanya pengalaman pribadi", D: "suatu proses yang dimiliki seseorang yang tadinya tidak tahu menjadi tahu" }, ans: "C" },
+            { q: "35. Diana anak pasangan ibu Maria warga negara Indonesia dengan Mikael dari warga negara Australia. Karena sesuatu hal pasangan suami istri tersebut terpaksa meninggalkan Diana tinggal dengan neneknya di Indonesia. Setelah usia 17 tahun Diana bilang ke neneknya untuk mengikuti kedua orang tua mereka di Australia. Dari kasus tersebut sesuai dengan hak anak yang terdapat dalam buku Pedoman Perlindungan Anak, maka....", opts: { A: "pemerintah harus melarang Diana untuk pindah dan tetap menemani neneknya", B: "pemerintah harus izinkan Diana, sesuai pasal 9 ayat 1 tentang KHA", C: "pemerintah harus mengizinkan Diana, sesuai pasal 9 ayat 10 tentang KHA", D: "negara harus berbuat adil antara Diana dan neneknya" }, ans: "B" },
+            { q: "36. Menurut Utami munadar bakat adalah .....", opts: { A: "kemampuan yang dimiliki seseorang tanpa melalui latihan", B: "kemampuan bawaan yang masih perlu dikembangkan", C: "kondisi di dalam diri seseorang yang memerlukan latihan khusus", D: "potensi yang ada pada diri seseorang yang muncul dengan sendirinya" }, ans: "B" },
+            { q: "37. Faktor-faktor yang dapat menentukan perwujudan bakat dalam diri anak berkaitan dengan....", opts: { A: "keluarga", B: "teman sebaya", C: "ekonomi", D: "fisik dan psikis anak" }, ans: "D" },
+            { q: "38. Pasal 28 tentang KHA antara lain menyatakan bahwa....", opts: { A: "daerah setempat wajib memperhatikan anak di bawah umur", B: "daerah setempat harus mendata semua anak yang kehilangan kedua orang tuanya", C: "negara peserta membuat pendidikan dasar wajib untuk semua anak", D: "negara tertentu, yang berkaitan dengan KHA harus membuat peraturan khusus tentang KHA" }, ans: "C" },
+            { q: "39. 'Anak usia lima tahun sudah dapat membedakan membedakan warna'. Pernyataan tersebut merupakan contoh perkembangan kognitif anak pada tahap ....", opts: { A: "sensomotorik", B: "praoperasional", C: "operasional konkrit", D: "formal operasional" }, ans: "B" },
+            { q: "40. Contoh praktek pendidikan yang melindungi hak anak adalah....", opts: { A: "tidak memberi kesempatan anak memperoleh pendidikan", B: "minimnya bantuan bagi anak yang kurang mampu untuk mendapatkan pendidikan", C: "kesempatan bagi anak tidak mampu untuk mendapatkan pendidikan", D: "anak cacat fisik, mental kurang dapat kesempatan untuk memperoleh pendidikan" }, ans: "C" },
+            { q: "41. Yang termasuk penyediaan sarana dan prasarana pendidikan wajar adalah....", opts: { A: "tersedianya buku, perlengkapan kegiatan belajar", B: "tersedianya guru", C: "dana BOS", D: "terbukanya kesempatan untuk mengikuti pendidikan bagi anak di daerah terpencil" }, ans: "A" },
+            { q: "42. Bentuk pengembangan pendidikan SD secara vertikal adalah sebagai berikut, kecuali....", opts: { A: "perwujudan pendidikan yang adil dan merata", B: "mempertimbangkan keragaman aspek kemampuan", C: "keragaman pola hidup dan sosial budaya", D: "mengedepankan peran orang tua" }, ans: "D" },
+            { q: "43. Peran orang tua dalam bimbingan konseling di sekolah yang mempunyai makna sebagai sumber belajar....", opts: { A: "sebagai tempat bertanya", B: "sebagai teman bermain", C: "menyiapkan fasilitas", D: "memantau tugas yang dilakukan anak" }, ans: "A" },
+            { q: "44. Perangkat pengumpul data yang diperlukan dalam program layanan bimbingan dan konseling di SD antara lain pedoman observasi yang dapat dilakukan dengan menggunakan....", opts: { A: "catatan anekdot, skala penilaian, dan daftar cek", B: "sumber yang tepat dan daftar cek", C: "alat bantu atau media dan pedoman wawancara", D: "sejumlah brosur dan pedoman wawacara" }, ans: "A" },
+            { q: "45. Orientasi pendidikan di SD adalah memberikan kepada anak didik kemampuan....", opts: { A: "membaca, menulis dan berhitung", B: "bekerja mencari nafkah", C: "beradaptasi dengan lingkungan sekitar", D: "dasar yang diperlukan masyarakat" }, ans: "A" },
+            { q: "46. Dalam melaksanakan pengajaran sesuai dengan kebutuhan anak, menurut Rochman Natawidjaja adalah....", opts: { A: "guru harus melaksanakan pembelajaran sesuai dengan kurikulum kurikulum yang telah ditentukan", B: "guru memiliki otonomi untuk mengembangkan kurikulum sesuai dengan kebutuhan anak", C: "peserta didik dituntut siap dalam menerima pembelajaran yang telah ditentukan oleh sekolah, agar kebutuhan anak terpenuhi", D: "untuk memenuhi kebutuhan anak, peserta didik harus mampu menerima pembelajaran apapun yang telah ditentukan" }, ans: "B" },
+            { q: "47. Fungsi sosialisasi adalah fungsi pendidikan untuk mengembangkan anak didik menjadi....", opts: { A: "anggota masyarakat yang baik", B: "mandiri dan disiplin", C: "bangga sebagai warga negara", D: "anak yang berprestasi" }, ans: "A" },
+            { q: "48. Kemampuan membaca, menulis, dan berhitung merupakan tujuan....", opts: { A: "pertama dan utama dalam pendidikan", B: "satuan lembaga pendidikan", C: "pendidikan dasar untuk studi lanjut", D: "untuk meningkatkan intelektual siswa" }, ans: "C" },
+            { q: "49. Salah satu prinsip evaluasi yang sesuai dengan program Bimbingan Konseling di SD yang mengacu pada proses pemberian bantuan yang berkesinambungan adalah....", opts: { A: "efektif, jika direncanakan dan berkesinambungan", B: "memerlukan pengukuran tepat", C: "memerlukan umpan balik", D: "memberi motivasi" }, ans: "A" },
+            { q: "50. Latar belakang perlunya bimbingan dan konseling di SD menurut Rochman Natawijaja, adalah tentang kesadaran akan perbedaan individu di antara setiap manusia. Dalam hal ini maka seorang guru harus....", opts: { A: "bertindak tegas terhadap setiap siswa agar target kurikulum tercapai", B: "menyesuaikan dengan kebutuhan dan karakteristik individual siswa", C: "mengajak siswa untuk terus belajar secara mandiri", D: "berusaha menjadikan siswa berperilaku sama dalam cara belajarnya" }, ans: "B" },
+            { q: "51. Yang dimaksud dengan bimbingan perencanaan individual di SD adalah....", opts: { A: "kegiatan-kegiatan yang disesuaikan dengan usia perkembangan siswa", B: "proses penilaian secara individu terhadap masing-masing siswa", C: "bantuan yang diberikan pada siswa yang kurang mampu", D: "semua kegiatan siswa yang berada di luar jam sekolah" }, ans: "A" },
+            { q: "52. Dalam perencanaan program bimbingan dan konseling di SD, karakteristik dan kebutuhan siswa SD harus diperhatikan, karena....", opts: { A: "karakteristik dan kebutuhan siswa SD merupakan bagian dari program bimbingan", B: "untuk meningkatkan kualitas pembelajaran di SD harus tahu semua yang di perlukan anak SD", C: "untuk memfasilitasi proses perkembangan anak harus memahami karakteristik dan kebutuhan siswa SD", D: "karakteristik dan kebutuhan siswa SD termasuk program pendidikan dasar" }, ans: "C" },
+            { q: "53. Kemampuan berpikir kreatif dapat dikembangkan diantaranya dengan cara menciptakan lingkungan belajar di dalam kelas yang merangsang. Hal tersebut dilakukan guru dengan cara....", opts: { A: "memberikan latihan sesuai dengan materi yang sedang diajarkan", B: "mengajak latihan sesuai dengan materi yang sedang diajarkan", C: "meminta pendapat siswa tentang tata tertib di kelas", D: "memberikan tugas rumah untuk mengerjakan soal-soal latihan" }, ans: "C" },
+            { q: "54. Contoh berikut ini merupakan kreativitas yang dilakukan anak SD, kecuali ....", opts: { A: "melukis dengan pelepah pisang", B: "membuat senapan dengan pelepah pisang", C: "memanfaatkan kulit jeruk untuk membuat mobil-mobilan", D: "mencontoh pekerjaan orang lain" }, ans: "D" },
+            { q: "55. Hukuman dapat dikatakan bersifat mendidik anak, karena dengan adanya hukuman anak akan....", opts: { A: "menghindari tingkah laku sosial yang tidak diinginkan", B: "bertambah lebih dewasa dan lebih mandiri", C: "lebih percaya diri dalam mengerjakan tugas", D: "meningkat pengetahuannya dan semakin berjiwa sosial" }, ans: "A" },
+            { q: "56. Mengucap syukur atas keberhasilan menjadi juara kelas. Pernyataan tersebut merupakan penanaman....", opts: { A: "arti agama pada anak", B: "disiplin pada anak", C: "moral pada anak", D: "sosial pada anak" }, ans: "A" },
+            { q: "57. Faktor input yang mempengaruhi proses dan hasil belajar anak di sekolah adalah sebagai berikut, kecuali....", opts: { A: "raw input", B: "instrumental input", C: "environmental", D: "human input" }, ans: "D" },
+            { q: "58. Hal-hal penting dari disiplin untuk anak SD yang dikemukakan oleh Hurlock, tentang hukuman adalah....", opts: { A: "berbeda dengan penghargaan, hukuman tidak boleh dilakukan karena akan membuat anak menjadi rendah diri", B: "perlu dikembangkan secara tepat, karena dapat memotivasi anak agar taat pada harapan sosial dikemudian hari", C: "bahwa hukuman itu tidak harus dilakukan pada setiap anak, melainkan hanya untuk anak usia tertentu saja", D: "hukuman dan penghargaan pada dasarnya berbeda, tapi dalam penerapannya boleh dikatakan sama" }, ans: "B" },
+            { q: "59. Kebutuhan anak yang dapat dipenuhi melalui norma sosial adalah....", opts: { A: "anak belajar berperilaku untuk memperoleh pujian dari seseorang", B: "mengembangkan pribadi anak untuk membiasakan diri hidup sehat", C: "menumbuhkembangkan anak untuk hidup disiplin di mana saja", D: "anak mulai melatih diri untuk berbuat yang dilarang oleh sekolah" }, ans: "C" },
+            { q: "60. Secara umum prinsip-prinsip belajar adalah....", opts: { A: "belajar dapat membantu perkembangan individu sebagai manusia seutuhnya", B: "individu menyesuaikan dengan lingkungannya akibat pengaruh belajar", C: "belajar dapat memunculkan keterampilan yang telah ada dalam diri anak", D: "membuat anak untuk menjadi lebih dewasa dan bertanggung jawab" }, ans: "B" },
+            { q: "61. Gaya inovatif dari berpikir adalah sifat yang perlu dikembangkan. Sifat tersebut merupakan salah satu karakteristik....", opts: { A: "sumber kognitif", B: "kepribadian", C: "motivasi", D: "lingkungan" }, ans: "B" },
+            { q: "62. Dalam keadaan bahaya, anak harus diutamakan untuk memperoleh penyelamatan. Pernyataan tersebut merupakan hak anak yang dikemukakan oleh....", opts: { A: "Bruner", B: "Jebb", C: "Agus Taufik", D: "Cony Semiawan" }, ans: "B" },
+            { q: "63. Cara mengategorisasikan konvensi hak anak, berdasarkan konvensi induk hak asasi manusia adalah....", opts: { A: "ekonomi, budaya", B: "administrasi, politik", C: "politik, ekonomi, sosial", D: "harga diri, memelihara lingkungan" }, ans: "C" },
+            { q: "64. Seseorang yang dapat memanfaatkan kemampuannya untuk memecahkan permasalahan beradaptasi dengan lingkungan. Pernyataan tersebut dapat dirumuskan sebagai kecerdasan....", opts: { A: "intelektual", B: "kepribadian", C: "emosional", D: "pribadi" }, ans: "A" },
+            { q: "65. Pada tahap prakonvensional perkembangan moral pada anak usia sekolah ditunjukkan dengan....", opts: { A: "orientasi dan kepatuhan", B: "penilaian sosial", C: "penilaian etika", D: "permintaan sosial" }, ans: "A" },
+            { q: "66. Yang dimaksud dengan pengendalian emosi adalah ....", opts: { A: "kemampuan seseorang agar dapat mencapai keseimbangan dalam kehidupannya", B: "mengenal perasaan sendiri untuk mengendalikan emosinya", C: "mengerti perasaan orang lain pada saat mendapat teguran", D: "mengendalikan emosi orang lain sehingga dapat menenangkan suasana" }, ans: "B" },
+            { q: "67. Malnutrisi menyebabkan perkembangan psikis anak terhambat, misalnya.... 1) tingkat kecerdasannya rendah 2) daya konsentrasi belajarnya terganggu 3) pertumbuhan jaringan otaknya terganggu", opts: { A: "1 dan 2 benar", B: "1 dan 3 benar", C: "2 dan 3 benar", D: "1, 2, dan 3 benar" }, ans: "D" },
+            { q: "68. Yang dimaksud dengan hak anak adalah....", opts: { A: "semua hal yang harus dimiliki oleh anak, agar mereka dapat tumbuh kembang secara baik", B: "hak yang harus di patuhi oleh seorang anak yang tinggal di wilayah tertentu", C: "semua peraturan yang harus di patuhi oleh anak di bawah umur", D: "undang-undang yang di tujukan untuk memantau tumbuh kembang anak" }, ans: "A" },
+            { q: "69. Salah satu contoh penerapan inovasi pendidikan di SD adalah....", opts: { A: "membuat rumusan yang jelas", B: "menghasilkan lulusan yang banyak", C: "menggantungkan peran POMG", D: "pemanfaatan waktu" }, ans: "A" },
+            { q: "70. Obesitas dapat terjadi pada anak usia SD. Menurut Berk, obesitas disebabkan karena....", opts: { A: "terlalu banyak makan makanan yang bergizi tinggi", B: "makanan yang diasupnya melebihi dari yang diperlukan", C: "banyak makanan dari aneka ragam bahan makanan", D: "banyak mengkonsumsi makanan yang mengandung lemak" }, ans: "B" },
+            { q: "71. Bentuk pengembangan pendidikan SD secara vertikal sebagai berikut, kecuali....", opts: { A: "mengedepankan urusan orang tua", B: "mempertimbangkan keragaman aspek kemampuan", C: "keragaman pola hidup dan sosial budaya", D: "membuat pendidikan yang merata" }, ans: "A" },
+            { q: "72. Pola tingkah laku yang menimbulkan persaingan dan permusuhan antar anggota kelompok sebaya, merupakan pola tingkah laku ....", opts: { A: "kompetisi", B: "mudah terpengaruh", C: "terlalu baik", D: "mudah sensitif" }, ans: "A" },
+            { q: "73. Adanya keyakinan bahwa anak laki-laki unggul dalam pelajaran atletik, sedangkan perempuan lebih unggul dalam pelajaran keterampilan, hal tersebut karena pengaruh dari....", opts: { A: "orang lain", B: "sekolah dan guru", C: "teman sebaya", D: "media massa" }, ans: "D" },
+            { q: "74. Ciri utama model perencanaan inovasi pendidikan proaktif adalah....", opts: { A: "terbuka", B: "tertutup", C: "aplikatif", D: "semi tertutup" }, ans: "B" },
+            { q: "75. Fungsi eksplanasi yang dikemukakan oleh Sarwono adalah hendaknya teori itu harus....", opts: { A: "dapat menguji fenomena terkini", B: "memberikan penjelasan tentang fenomena yang kompleks", C: "dapat memperkirakan apa yang bakal terjadi", D: "menguji fenomena terkini dan mengembangkan teori teori yang baru" }, ans: "B" },
+            { q: "76. Contoh kebutuhan aktualisasi diri pada siswa SD dalam bidang akademik adalah anak....", opts: { A: "selalu mengerjakan pekerjaan rumah di kelas", B: "ingin memperoleh nilai 10 untuk pelajaran matematika", C: "ingin masuk sekolah tepat waktu", D: "berusaha mendengarkan penjelasan guru" }, ans: "B" },
+            { q: "77. Berikut adalah karakteristik kelompok sebaya pada usia SD menurut Hurlock, kecuali...", opts: { A: "sering kali menggunakan kode rahasia dalam berkomunikasi", B: "kegiatan kelompok sebaya akan nampak pada kegiatan pesta pernikahan", C: "kegiatan kelompok sebaya biasanya terlihat dalam kegiatan berolah raga", D: "mempunyai nama tertentu atas kelompoknya, misalnya nama seorang tokoh terkenal" }, ans: "B" },
+            { q: "78. Memberikan contoh perbuatan yang dapat diterima dikelompok sosialnya, adalah merupakan penanaman perkembangan....", opts: { A: "sosial", B: "kognitif", C: "afektif", D: "moral" }, ans: "A" },
+            { q: "79. Sebagai penganut teori belajar humanisme. Abraham Maslow berpendapat bahwa.... 1) motif manusia berkembang karena manusia tidak pernah puas 2) manusia sangat ditentukan oleh internal dirinya bukan lingkungannya 3) di tingkat SD aktualisasi diri tidak penting", opts: { A: "1 dan 2 benar", B: "1 dan 3 benar", C: "2 dan 3 benar", D: "1, 2, dan 3 benar" }, ans: "A" },
+            { q: "80. Salah satu contoh kesulitan belajar yang dikemukakan oleh Abin Syamsudin yaitu....", opts: { A: "Sari selalu lebih unggul dari teman lainnya dalam hal mengerjakan soal IPA.", B: "Sani pada pelajaran IPA selalu mendapatkan nilai tinggi.", C: "Sasa selalu terlambat mengumpulkan tugas dibandingkan dengan teman lainnya.", D: "Sasi lebih cepat menyelesaikan tugasnya." }, ans: "C" },
+            { q: "81. Kegiatan yang diberikan pada siswa agar siswa menggali lebih dalam pengetahuan merupakan motivasi intrinsik berupa....", opts: { A: "tantangan", B: "kontrol", C: "fantasi", D: "rasa ingin tahu" }, ans: "D" },
+            { q: "82. Hakikat belajar menurut Multiple Intelligence telah dipetakan ke dalam 7 kategori inteligensi. Kecerdasan kedua matematika-logika adalah kapasitas menggunakan angka secara....", opts: { A: "runtut", B: "konsisten", C: "efektif", D: "teliti" }, ans: "C" },
+            { q: "83. Contoh penerapan strategi pembelajaran di SD, yang berkaitan dengan inteligensi untuk kecerdasan kinestetik adalah ....", opts: { A: "menggambar di papan tulis untuk mengilustrasikan gagasan", B: "membuat puisi untuk persiapan dalam pembelajaran", C: "menciptakan lagu untuk peserta didik yang berbakat", D: "mengekspresikan perasaan dan ide menggunakan tangan" }, ans: "D" },
+            { q: "84. Perubahan tingkah laku yang relatif permanen yang terjadi karena pengalaman. Definisi belajar tersebut dikemukakan oleh....", opts: { A: "Anita E. Woolfolk", B: "Santrock dan Yusen", C: "Abin syamsudin", D: "Tillaar" }, ans: "B" },
+            { q: "85. Contoh hak anak yang terdapat dalam buku Pedoman Perlindungan Anak, yang menyatakan bahwa anak tidak dipisahkan dari orang tua adalah....", opts: { A: "apabila anak ditugaskan oleh Negara ke Luar Negeri, maka Negaralah yang bertanggung jawab untuk memberi tahu keberadaan mereka (pasal 9 KHA)", B: "Negara menugaskan seorang anak ke Luar Negeri untuk belajar, maka anak sendirilah yang membayar semua biaya untuk bertemu dengan orang tuanya (pasal 19 KHA)", C: "anak di bawah umur tidak boleh meninggalkan negaranya dengan alasan apapun, karena anak tersebut masih rentan dengan berbagai jenis penyakit (pasal 5 KHA)", D: "seorang ibu yang sudah punya keluarga dan anak yang masih di bawah umur di larang untuk meninggalkan negaranya dengan alasan apapun (pasal 3 KHA)" }, ans: "A" },
+            { q: "86. Pengertian bakat menurut Utami Munandar adalah....", opts: { A: "kemampuan bawaan yang masih perlu dikembangkan", B: "sifat bawaan yang sudah tidak dapat diubah", C: "kondisi yang ada pada diri seseorang", D: "kemampuan yang tidak dimiliki oleh orang lain" }, ans: "A" },
+            { q: "87. Dukungan keluarga merupakan salah satu faktor yang dapat menentukan perwujudan bakat anak, yaitu faktor....", opts: { A: "minat anak", B: "motivasi anak", C: "keuletan anak", D: "dukungan orang tua" }, ans: "D" },
+            { q: "88. Penekanan tujuan pendidikan dalam butir-butir konvensi hak anak adalah pengembangan rasa hormat kepada orang tua anak. Pernyataan tersebut tercantum pada pasal....", opts: { A: "28", B: "29", C: "30", D: "31" }, ans: "B" },
+            { q: "89. Contoh perkembangan kognitif anak menurut Piaget yang sesuai dengan tahap sensori motor adalah....", opts: { A: "anak mampu meniru perilaku orang yang dilihatnya", B: "kemampuan mempresentasikan objek yang sesungguhnya belum ada", C: "gerak anak didominasi oleh gerak refleks", D: "pola pikir anak masih bersifat egosentris" }, ans: "C" },
+            { q: "90. Contoh praktek pendidikan yang melindungi hak anak antara lain....", opts: { A: "semua anak wajib belajar 9 tahun dan anak yang cacat fisik atau mental diberi kesempatan yang sama untuk memperoleh pendidikan", B: "anak yang tidak ada orang tuanya boleh diadopsi dengan orang lain dengan catatan asal kebebasan anak dipenuhi", C: "semua anak yatim, dan anak yatim piatu ditampung di suatu tempat agar pemerintah mudah memberi bantuan", D: "anak yang tidak ada orang tuanya boleh tinggal di mana saja dan bekerja apa saja, asal kebebasan anak dipenuhi" }, ans: "A" },
+            { q: "91. Kegiatan pokok pemerintah terhadap wajib belajar 9 tahun diantaranya mengenai penyediaan sarana dan prasarana pendidikan wajar, hal tersebut berkaitan dengan....", opts: { A: "pendanaan biaya operasional", B: "penyediaan tenaga guru yang profesional", C: "ketersediaan buku-buku yang mencukupi", D: "pendidikan bagi masyarakat terpencil" }, ans: "C" },
+            { q: "92. Hukum perkembangan usia awal yang bersifat diferensiasi menuntut strategi belajar mengajar yang bersifat.... 1) deduktif-induktif 2) analisis-sintesis 3) global-spesifik-global", opts: { A: "1 dan 2 benar", B: "1 dan 3 benar", C: "2 dan 3 benar", D: "1,2, dan 3" }, ans: "D" },
+            { q: "93. Salah satu peran orang tua dalam pelaksanaan Bimbingan Konseling di sekolah diantaranya ....", opts: { A: "membantu menyelesaikan tugas siswa", B: "melaporkan kegiatan siswa di rumah", C: "membantu pelaksanaan pembelajaran", D: "membantu penyelenggaraan program BK" }, ans: "D" },
+            { q: "94. Perangkat layanan program Bimbingan Konseling yang dapat dipakai untuk mendapatkan data langsung tentang siswa adalah....", opts: { A: "pedoman wawancara", B: "skala penilaian", C: "daftar cek", D: "pedoman observasi" }, ans: "A" },
+            { q: "95. Dalam pelaksanaannya, satuan lembaga sosial yang diberi tugas khusus oleh masyarakat untuk menyelenggarakan penggalan pertama pendidikan dasar secara sistematis dalam mengembangkan kemampuan dasar peserta didik adalah....", opts: { A: "pendidikan dasar", B: "sekolah dasar", C: "lembaga sosial dasar", D: "unit pelaksana dasar" }, ans: "B" },
+            { q: "96. Yang harus diperhatikan guru dalam melaksanakan bimbingan kelompok, baik di dalam maupun di luar kelas adalah....", opts: { A: "fokus perhatian guru tetap kepada siswa secara individual, karena kelompok hanya sebagai wahana untuk membantu individu-individu yang menjadi anggota kelompok", B: "guru harus tetap jeli memperhatikan semua perilaku kelompok baik di dalam kelas maupun di luar kelas, karena kelompok tersebut akan mewakili masing-masing individu", C: "perhatian guru dalam pembimbingan kelompok hendaknya sudah ditetapkan terlebih dahulu dalam rambu-rambu bimbingan kelompok yang telah dibakukan agar tidak mengalami kesulitan dalam bimbingan", D: "guru harus tetap mempelajari rambu-rambu yang telah ditentukan dalam pembimbingan terhadap siswa baik di dalam kelas maupun di luar kelas" }, ans: "A" },
+            { q: "97. Pendidikan yang menumbuhkembangkan kesadaran kecintaan dan kebanggaan anak terhadap negaranya sendiri, adalah merupakan fungsi pendidikan....", opts: { A: "nasionalisasi", B: "sosialisasi", C: "individualisasi", D: "humanisasi" }, ans: "A" },
+            { q: "98. Tujuan pendidikan di SD yang berkaitan dengan memberikan bekal kemampuan membaca, menulis, dan berhitung adalah....", opts: { A: "merupakan tujuan yang paling fundamental", B: "merupakan bahan kajian minimal", C: "pembentukan dasar kepribadian", D: "disesuaikan dengan karakteristik siswa" }, ans: "A" },
+            { q: "99. Berikut merupakan prinsip-prinsip evaluasi yang dikembangkan oleh Gibson dan Mitchell, kecuali evaluasi....", opts: { A: "efektif yang memerlukan pemahaman", B: "efektif yang memerlukan kriteria yang tepat", C: "bermakna yang memerlukan umpan balik dan tindak lanjut", D: "formatif pada setiap kegiatan pembelajaran" }, ans: "A" },
+            { q: "100. Latar belakang perlunya bimbingan dan konseling di SD menurut Rochman Natawijaja, yaitu kesadaran akan permasalahan yang dihadapi oleh individu dalam kehidupan masyarakat yang senantiasa berubah dan berkembang, oleh karenanya para siswa harus disiapkan untuk....", opts: { A: "mampu menjemput bola, bukan menunggu bola", B: "mengimbangi menjadi manusia seutuhnya", C: "berbuat sesuatu menghindari perubahan", D: "mampu menetralisir perubahan" }, ans: "B" },
+            { q: "101. Bimbingan responsif yang diberikan dalam pelaksanaan Bimbingan Konseling di SD dimaksudkan untuk....", opts: { A: "memberikan pengarahan yang diperlukan siswa", B: "siswa memahami kemampuan dirinya", C: "menempatkan siswa sesuai dengan kemampuannya", D: "mengenalkan siswa pada lingkungannya" }, ans: "A" },
+            { q: "102. Perencanaan program bimbingan yang baik memiliki ciri-ciri berikut, kecuali....", opts: { A: "sesuai dengan program pendidikan", B: "pembagian tugas secara ketat", C: "memungkinkan pencapaian secara efektif dan efisien", D: "mempermudah pembagian tugas diantara personel sekolah" }, ans: "B" },
+            { q: "103. Cara mengembangkan kemampuan berpikir kreatif yang mencakup perkembangan kognitif (berpikir) dan afektif adalah....", opts: { A: "terlebih dahulu guru harus memahami ciri kemampuan berpikir dan afektif", B: "guru harus lebih banyak berlatih membuat tugas untuk mengembangkan kemampuan berpikir kreatif", C: "guru harus lebih banyak berlatih membuat tugas untuk mengembangkan kemampuan berpikir afektif", D: "anak harus banyak dilatih membuat pertanyaan yang berkaitan dengan kata mengapa atau bagaimana" }, ans: "D" },
+            { q: "104. Hasil kreativitas dari seorang anak SD diantaranya seperti contoh berikut....", opts: { A: "Rosi sedang menggambar pemandangan dengan menggunakan pensil berwarna", B: "Tompul bersama teman-temannya membuat patung dari bubur koran bekas", C: "Nanang dengan idenya yang cemerlang memecahkan masalah tentang pengolahan sampah", D: "Ali bersama teman-temannya menunjukkan kebolehannya menari Saman" }, ans: "B" },
+            { q: "105. Salah satu fungsi pemberian hukuman adalah....", opts: { A: "memberi hukuman", B: "mendidik anak", C: "memberi ganjaran", D: "menetapkan aturan" }, ans: "B" },
+            { q: "106. Untuk mengajarkan konsep agama pada anak diperlukan....", opts: { A: "disiplin yang ketat", B: "contoh dari orang tua", C: "contoh dari teman sebaya", D: "bimbingan guru" }, ans: "C" },
+            { q: "107. Faktor-faktor input yang mempengaruhi proses dan hasil belajar anak di sekolah meliputi....", opts: { A: "raw input, instrumental input, dan environmental input", B: "psikis, emosional, dan lingkungan keluarga", C: "instrumental input, dan environmental input", D: "lingkungan fisik, geografis, dan budaya" }, ans: "A" },
+            { q: "108. Penghargaan merupakan salah satu hal penting dari disiplin untuk anak SD. Dengan demikian anak akan....", opts: { A: "memperbaiki pola tingkah lakunya", B: "tidak mengulang perbuatan yang dinilai tidak baik", C: "mengikuti kata hatinya untuk bertindak", D: "belajar lebih giat lagi agar berprestasi" }, ans: "A" },
+            { q: "109. Kebutuhan anak yang dapat dipenuhi melalui disiplin agar anak mengembangkan kata hati adalah anak....", opts: { A: "membuat keputusan dan pengendalian dari apa yang harus dilakukan", B: "mulai berusaha untuk belajar mengambil keputusan yang telah ditetapkan", C: "belajar mengendalikan diri untuk tidak melanggar tata tertib sekolah", D: "mulai belajar untuk menentang peraturan yang telah di tetapkan" }, ans: "C" },
+            { q: "110. Prinsip-prinsip belajar yang menyatakan bahwa belajar sebagai proses terpadu, adalah bahwa belajar....", opts: { A: "tidak hanya dilakukan secara individu dan kompetitif, melainkan juga dapat dilaksanakan secara kooperatif", B: "merupakan perubahan tingkah laku yang terjadi secara keseluruhan, dan berkaitan antara sikap dengan pengetahuan", C: "dapat dilakukan di mana saja dengan prasarana yang sederhana maupun yang modern dengan metode apa saja", D: "dapat terjadi kapan saja, dan bagi siapa saja baik anak maupun orang dewasa yang dilakukan secara terpadu" }, ans: "B" },
+            { q: "111. Berani mengemukakan pendapat merupakan salah satu sumber kreativitas yang perlu dikembangkan, yaitu....", opts: { A: "motivasi", B: "kepribadian", C: "kognitif", D: "humanisasi" }, ans: "B" },
+            { q: "112. Pernyataan berikut merupakan hak anak yang di kemukakan oleh Jebb kecuali...", opts: { A: "anak harus dilindungi tanpa membedakan ras, golongan dan warga negara", B: "dalam keadaan bahaya anak harus diutamakan memperoleh penyelamatan", C: "menjamin hak-hak dasar atas anak tanpa memandang jenis kelamin mereka", D: "anak harus memperoleh bantuan kesejahteraan dan jaminan sosial" }, ans: "C" },
+            { q: "113. Komite Hak Anak PBB mengelompokkan KHA menjadi B, diantaranya adalah hak ....", opts: { A: "perlindungan", B: "sipil dan kemerdekaan", C: "kelangsungan hidup", D: "untuk berpartisipasi" }, ans: "B" },
+            { q: "114. Menurut Piaget bahwa yang di maksud dengan inteligensia adalah....", opts: { A: "kemampuan seseorang untuk mengendalikan diri di mana mereka beradaptasi dengan lingkungan", B: "kemampuan seseorang untuk memecahkan suatu masalah dalam beradaptasi dengan lingkungan", C: "sebagai dasar fungsi kehidupan yang membantu seseorang untuk beradaptasi dengan lingkungannya", D: "kemampuan seseorang untuk beradaptasi dengan lingkungan yang dinyatakan dengan skor" }, ans: "B" },
+            { q: "115. Tahapan perkembangan moral anak usia SD pada tahap pascakonvensional adalah.....", opts: { A: "tahap di mana seseorang mempelajari perkembangan moral anak", B: "tahap yang mempelajari moral dari keluarga peserta didik", C: "seseorang mendefinisikan moralitas dalam prinsip yang lebih abstrak", D: "seseorang mengkategorikan moral anak dan emosi anak" }, ans: "C" },
+            { q: "116. Yang dimaksud dengan norma pengendalian emosi diri tentang kecerdasan emosional yang dikemukakan oleh Galeman adalah menunjukkan kesadaran diri yang dialami, sehingga mampu....", opts: { A: "mencapai cita-citanya", B: "mengendalikan kehidupannya", C: "mengendalikan emosinya", D: "mengendalikan harga diri" }, ans: "C" },
+            { q: "117. Secara psikis, anak yang menderita malnutrisi akan mengalami hambatan pada.... 1) daya konsentrasi belajarnya 2) koordinasi sensomotoriknya 3) tingkat kecerdasannya", opts: { A: "1 dan 2 benar", B: "1 dan 3 benar", C: "2 dan 3 benar", D: "1, 2, dan 3 benar" }, ans: "D" },
+            { q: "118. Pemenuhan sandang, pangan, dan perlindungan dalam konvensi hak anak merupakan....", opts: { A: "hak anak", B: "kewajiban anak", C: "tugas anak", D: "prinsip anak" }, ans: "A" },
+            { q: "119. Contoh penerapan inovasi di SD antara lain....", opts: { A: "menentukan biaya untuk penyelenggaraan pendidikan setiap tahun ajaran baru", B: "meningkatkan anggaran untuk memperbaiki kualitas pembelajaran", C: "menyediakan dana yang cukup untuk mengembangkan ide-ide baru yang berkaitan dengan inovasi pendidikan", D: "menggunakan metode yang tepat dengan materi, serta menggunakan media yang efektif" }, ans: "D" },
+            { q: "120. Pada masa bayi, ASI sangat diperlukan karena ...", opts: { A: "mudah didapat", B: "anti infeksi", C: "pengganti makanan", D: "banyak manfaatnya" }, ans: "B" },
+            { q: "121. Salah satu bentuk pengembangan pendidikan SD secara horizontal yang tergolong rumpun SD konvensional adalah...", opts: { A: "SD biasa", B: "SD Inpres", C: "paket A", D: "madrasah ibtidaiyah" }, ans: "A" },
+            { q: "122. Kecenderungan untuk merasa sakit hati dan cenderung mengartikan yang dilakukan orang lain sebagai permusuhan termasuk pola tingkah laku....", opts: { A: "terlalu sensitif", B: "mudah terpengaruh", C: "kompetisi", D: "hubungan yang baik" }, ans: "A" },
+            { q: "123. Sekolah dan guru dapat mempengaruhi peran gender pada anak usia SD, karena....", opts: { A: "di sekolah anak dapat menimba ilmu baik laki-laki maupun wanita tidak ada bedanya dalam memahami ilmu tersebut", B: "ada keyakinan, bahwa anak laki-laki lebih unggul dalam pelajaran matematika, sementara anak wanita lebih unggul pelajaran seni", C: "sekolah dan guru merupakan narasumber yang dapat membentuk kepribadian anak laki maupun anak wanita", D: "sekolah dan guru merupakan syarat utama terjadinya interaksi belajar mengajar baik anak laki-laki maupun anak wanita" }, ans: "B" },
+            { q: "124. Model perencanaan inovasi pendidikan proaktif adalah menekankan pemikiran secara....", opts: { A: "tertutup", B: "rasional", C: "aplikasi", D: "semi terbuka" }, ans: "B" },
+            { q: "125. Fungsi deskripsi dari suatu teori yang dikemukakan oleh Sarwono adalah yang dapat....", opts: { A: "menggambarkan sesuatu yang terjadi dalam lingkungan yang dibuat-buat", B: "menggambarkan teori baru", C: "memperkirakan yang akan terjadi", D: "menguji fenomena baru" }, ans: "A" },
+            { q: "126. Berikut ini merupakan contoh kebutuhan aktualisasi diri.... 1) dalam diskusi anak terdorong untuk mengemukakan pendapatnya 2) anak terdorong untuk berbuat seperti teman-temannya yang berhasil 3) dalam berbagai jenis lomba anak bersemangat untuk mengikuti salah satu atau sebagian lomba yang sesuai dengan bakatnya", opts: { A: "1 dan 2 benar", B: "1 dan 3 benar", C: "2 dan 3 benar", D: "1, 2, dan 3 benar" }, ans: "B" },
+            { q: "127. Berikut ini merupakan karakteristik kelompok sebaya pada anak SD menurut Hurlock, kecuali...", opts: { A: "penggunaan kode-kode rahasia dalam berkomunikas", B: "kesepakatan tempat untuk pertemuan", C: "penerimaan anggota baru dengan ditandai upacara penerimaan", D: "peran orang tua sangat mendukung" }, ans: "D" },
+            { q: "128. Apabila anak telah dapat berperan sesuai dengan peran sosial yang ada di lingkungannya, maka anak tersebut telah memahami makna perkembangan sosialnya pada proses....", opts: { A: "belajar untuk bertingkah laku sesuai dengan norma yang berlaku", B: "bermain sesuai dengan peran sosial yang diharapkan", C: "mengembangkan sikap-sikap sosial", D: "berinteraksi dengan lingkungan sosialnya" }, ans: "A" },
+            { q: "129. Teori kebutuhan dan perkembangan motivasi yang dikemukakan oleh Maslow dilandasi dengan pendapat bahwa manusia.... 1) merupakan makhluk yang tidak pernah puas dalam mencapai sesuatu 2) selalu ingin mencapai yang terbaik untuk dirinya 3) akan selalu mencari peluang untuk menutupi kebutuhannya", opts: { A: "1 dan 2 benar", B: "1 dan 3 benar", C: "2 dan 3 benar", D: "1, 2, dan 3 benar" }, ans: "D" },
+            { q: "130. Contoh indikator kesulitan belajar anak yang dikemukakan oleh Abin Syamsudin yang berkaitan dengan karakteristik anak adalah....", opts: { A: "kondisi fasilitas belajar di sekolah maupun di lingkungan kelas", B: "latar belakang pendidikan guru dan status sekolah", C: "usia, kesiapan untuk belajar, dan tingkat kecerdasan siswa", D: "baik tidaknya hubungan antara guru dan siswa" }, ans: "C" },
+            { q: "131. Motivasi yang dibangkitkan melalui kegiatan dengan memberikan informasi atau ide-ide pada siswa yang berbeda dengan apa yang diketahui adalah motivasi....", opts: { A: "tantangan", B: "rasa ingin tahu", C: "fantasi", D: "kontrol" }, ans: "B" },
+            { q: "132. Pernyataan berikut adalah hakikat belajar menurut Eksperiental Learning ....", opts: { A: "belajar melalui penghayatan langsung atas pengalaman yang di alami", B: "belajar itu memerlukan waktu yang konsisten dan teratur", C: "untuk meningkatkan cara belajar seseorang perlu adanya fasilitas", D: "perubahan tingkah laku pada diri seseorang itu terjadi akibat belajar" }, ans: "A" },
+            { q: "133. Contoh penerapan strategi pembelajaran di SD yang berkaitan dengan intelegensi untuk kecerdasan bahasa adalah...", opts: { A: "penggunaan bahasa", B: "kemampuan merespons", C: "mengekspresikan satu buah lagu", D: "pemahaman diri" }, ans: "A" },
+            { q: "134. Abin Syamsudin mendefinisikan belajar adalah....", opts: { A: "perubahan pengetahuan seseorang akibat adanya pendidikan", B: "perubahan yang terjadi pada diri seseorang akibat adanya suatu proses", C: "proses mengalami sesuatu untuk menghasilkan perubahan tingkah laku dan pribadi", D: "proses yang dialami oleh seseorang untuk memperoleh pendidikan sepanjang hayat" }, ans: "C" },
+            { q: "135. Contoh tanggung jawab orang tua untuk perlindungan hak anak adalah sebagai berikut, kecuali.....", opts: { A: "menyediakan kebutuhan sehari-hari", B: "pendidikan yang layak", C: "pelayanan kesehatan", D: "penyediaan kepentingan masa depan" }, ans: "D" },
+            { q: "136. Pengertian bakat menurut Utami Munandar adalah...", opts: { A: "kepandaian yang dimiliki seseorang dan teraktualisasi dengan baik", B: "kondisi yang ada di dalam diri seseorang yang perlu dilatih agar mencapai kecakapan", C: "kemampuan yang dimiliki seseorang karena adanya faktor keturunan", D: "kemampuan bawaan yang perlu dilatih dan dikembangkan agar dapat terwujud" }, ans: "D" },
+            { q: "137. Faktor dalam diri anak dapat menentukan perwujudan bakat adalah sebagai berikut, kecuali....", opts: { A: "dukungan orang tua", B: "minat anak", C: "motivasi anak", D: "keuletan anak" }, ans: "A" },
+            { q: "138. Pasal 29 tentang KHA antara lain menyatakan bahwa....", opts: { A: "pendidikan anak akan diarahkan pada pengembangan rasa hormat kepada lingkungan alam", B: "pendidikan anak akan diarahkan pada kualitas dan kuantitas peserta didik", C: "negara membuat peraturan khusus tentang pendidikan anak tingkat dasar", D: "negara membuat peraturan khusus tentang pendidikan anak yang baku" }, ans: "A" },
+            { q: "139. Berikut merupakan contoh perkembangan kognitif anak menurut Piaget, pada tahap sensomotorik anak....", opts: { A: "mengelompokkan benda berdasarkan kesamaan bentuknya", B: "mengungkapkan pendapat berdasarkan pikirannya sendiri", C: "sudah dapat berhitung secara berurut", D: "sudah mempunyai kemampuan menyimpulkan sesuatu yang dipikirkan" }, ans: "A" },
+            { q: "140. Berikut merupakan contoh praktek yang melindungi hak anak kecuali....", opts: { A: "orang tua wajib memberikan pendidikan anak", B: "anak yang memiliki keunggulan diberikan kesempatan dan akses pendidikan khusus", C: "anak dalam lingkungan sekolah wajib dilindungi dari tindak kekerasan yang dilakukan guru", D: "anak yatim tidak mempunyai kesempatan untuk memperoleh pendidikan" }, ans: "D" },
+            { q: "141. Kegiatan pokok pemerintah terhadap wajib pendidikan dasar 9 tahun menurut Bappenas, yang berkaitan dengan pengembangan sekolah wajib belajar layanan khusus bagi daerah terpencil adalah....", opts: { A: "anak daerah terpencil akan menjadi cerdas dan pintar, karena dapat bersekolah", B: "anak daerah terpencil tidak kalah dengan anak perkotaan yang banyak sarana pendidikannya", C: "terbukanya kesempatan bagi anak daerah terpencil untuk mengikuti pendidikan", D: "pengembangan sekolah di daerah terpencil tidak kalah dengan daerah perkotaan" }, ans: "C" },
+            { q: "142. Prinsip praktis yang relevan bagi anak SD dari aspek perkembangan kognitif adalah....", opts: { A: "proses pembelajaran harus menyajikan bahan ajar yang sepadan dengan perkembangan anak", B: "pemberian kesempatan belajar dalam kelompok kecil", C: "bersifat terpadu dengan perkembangan anak", D: "terdapat variasi dalam tempo dan irama perkembangan individual dan kelompok tertentu" }, ans: "A" },
+            { q: "143. Peran orang tua dalam bimbingan konseling di sekolah, diantaranya adalah orang tua....", opts: { A: "menyetujui jadwal yang dibuat guru", B: "harus mengetahui jadwal kegiatan belajar di sekolah anaknya", C: "tidak hanya cukup mengetahui jadwal anak di sekolah", D: "dalam menyusun jadwal belajar di sekolah harus dilibatkan" }, ans: "D" },
+            { q: "144. Catatan anekdot dibuat untuk merekam tentang....", opts: { A: "hasil evaluasi pengamatan terhadap tingkah laku siswa", B: "gambaran tingkah laku siswa dalam suatu situasi tertentu", C: "interpretasi pengamat terhadap tingkah laku siswa", D: "deskripsi tentang pengamat terhadap tingkah laku siswa" }, ans: "B" },
+            { q: "145. Upaya menumbuhkembangkan eksistensi peserta didik secara sengaja dan terencana yang berisi pengetahuan, keterampilan, nilai, dan sikap merupakan kegiatan....", opts: { A: "pembelajaran", B: "pelatihan", C: "pembimbingan", D: "pendidikan" }, ans: "D" },
+            { q: "146. Yang dimaksud dengan kemudahan bagi pertumbuhan dan perkembangan anak di lingkungan sekolah menurut Rochman Natawidjaja adalah....", opts: { A: "anak berkembang sesuai dengan kemampuannya", B: "pembimbingan secara individu", C: "pembimbingan secara kelompok", D: "mengembangkan kurikulum sesuai dengan kebutuhan anak" }, ans: "A" },
+            { q: "147. Fungsi humanisasi dalam pendidikan dasar mengandung arti bahwa pendidikan berkewajiban untuk....", opts: { A: "menumbuhkembangkan anak untuk menjadi bagian dari umat manusia di dunia", B: "memberikan bekal pengetahuan agar tidak ketinggalan dengan bahasa lain di dunia", C: "meningkatkan kemampuan peserta didik di sekolah dasar agar sejajar dengan bangsa lain", D: "memotivasi peserta didik di setiap tingkat pendidikan untuk selalu belajar" }, ans: "A" },
+            { q: "148. Tujuan pendidikan SD diantaranya adalah agar siswa mampu...", opts: { A: "melanjutkan studi ke jenjang yang lebih tinggi", B: "mengembangkan kemampuan intelektual, sosial, maupun spiritualnya", C: "melaksanakan hak dan kewajibannya sebagai warga negara", D: "mengembangkan kemampuan bakat serta minatnya" }, ans: "D" },
+            { q: "149. Yang dimaksud dengan prinsip evaluasi efektif dalam program bimbingan dan konseling di SD menurut Gibson dan Michell adalah....", opts: { A: "memerlukan kriteria pengukuran yang tepat dan berkesinambungan", B: "waktu yang digunakan sedikit, namun berhasil optimal", C: "suatu evaluasi yang dicapai semua proses pembelajaran", D: "evaluasi yang bertujuan untuk menilai keberhasilan pembelajaran" }, ans: "A" },
+            { q: "150. Latar belakang perlunya bimbingan konseling di SD, menurut Rochman Natawidjaya, diantaranya karena...", opts: { A: "membantu permasalahan yang berpusat pada anak", B: "ada permintaan dari orang tua siswa untuk mengadakan program BK", C: "tercantum dalam kurikulum yang telah disempurnakan", D: "tugas bagi para guru untuk melaksanakan program BK" }, ans: "A" }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+
+        const domQuestion = document.getElementById('question');
+        const domOptions = document.getElementById('options');
+        const domFeedback = document.getElementById('feedback');
+        const domTracker = document.getElementById('tracker');
+        const domScore = document.getElementById('score');
+        
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const btnCheck = document.getElementById('btn-check');
+
+        function loadQuestion() {
+            const data = quizData[currentIndex];
+            domQuestion.textContent = data.q;
+            domTracker.textContent = `Soal ${currentIndex + 1} dari ${quizData.length}`;
+            domScore.textContent = `Skor: ${score}`;
+            
+            domOptions.innerHTML = '';
+            domFeedback.className = 'feedback-box';
+            domFeedback.innerHTML = '';
+
+            const answered = userAnswers[currentIndex];
+
+            for (const [key, val] of Object.entries(data.opts)) {
+                const label = document.createElement('label');
+                label.className = 'option-item';
+                
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'answer_opt';
+                radio.value = key;
+                
+                if (answered) {
+                    radio.disabled = true;
+                    if (key === data.ans) {
+                        label.classList.add('correct');
+                    } else if (key === answered && answered !== data.ans) {
+                        label.classList.add('wrong');
+                    }
+                    radio.checked = (key === answered);
+                }
+
+                const span = document.createElement('span');
+                // Menggunakan class khusus agar huruf opsi dicetak dengan warna MERAH
+                span.innerHTML = `<span class="option-letter">${key}.</span> ${val}`;
+                
+                label.appendChild(radio);
+                label.appendChild(span);
+                domOptions.appendChild(label);
+            }
+
+            if (answered) {
+                showResult(answered === data.ans);
+                btnCheck.disabled = true;
+            } else {
+                btnCheck.disabled = false;
+            }
+        }
+
+        function verifyAnswer() {
+            const checked = document.querySelector('input[name="answer_opt"]:checked');
+            if (!checked) {
+                alert('Pilih salah satu jawaban terlebih dahulu!');
+                return;
+            }
+
+            const data = quizData[currentIndex];
+            const answer = checked.value;
+            const isCorrect = (answer === data.ans);
+
+            userAnswers[currentIndex] = answer;
+
+            // Poin default: +10 per jawaban benar
+            if (isCorrect) score += 10; 
+            
+            loadQuestion(); 
+            updateNavButtons();
+        }
+
+        function showResult(isCorrect) {
+            domFeedback.classList.add('show');
+            if (isCorrect) {
+                domFeedback.innerHTML = '✨ Jawaban Anda Benar!';
+                domFeedback.className = 'feedback-box show success';
+            } else {
+                const data = quizData[currentIndex];
+                domFeedback.innerHTML = `❌ Jawaban Salah. Kunci jawaban yang tepat adalah: <strong>${data.ans}</strong>`;
+                domFeedback.className = 'feedback-box show error';
+            }
+        }
+
+        function updateNavButtons() {
+            btnPrev.disabled = currentIndex === 0;
+            if (currentIndex === quizData.length - 1) {
+                btnNext.textContent = 'Selesai Kuis';
+            } else {
+                btnNext.textContent = 'Selanjutnya';
+            }
+        }
+
+        btnCheck.addEventListener('click', verifyAnswer);
+
+        btnNext.addEventListener('click', () => {
+            if (currentIndex < quizData.length - 1) {
+                currentIndex++;
+                loadQuestion();
+                updateNavButtons();
+            } else {
+                alert(`Kuis Selesai! Skor Akhir Anda adalah: ${score} dari Total ${quizData.length * 10}`);
+            }
+        });
+
+        btnPrev.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                loadQuestion();
+                updateNavButtons();
+            }
+        });
+
+        // Inisialisasi Kuis
+        loadQuestion();
+        updateNavButtons();
+    </script>
+</body>
+</html>
