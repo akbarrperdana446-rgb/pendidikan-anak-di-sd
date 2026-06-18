@@ -15,7 +15,7 @@
             --correct: #059669;
             --wrong: #DC2626;
             --border: #E0F2FE;
-            --option-letter: #EF4444; /* Warna merah untuk huruf opsi sesuai instruksi */
+            --option-letter: #EF4444;
         }
 
         body {
@@ -109,7 +109,6 @@
             cursor: pointer;
         }
 
-        /* Styling spesifik untuk huruf opsi (A, B, C, D) menjadi warna MERAH */
         .option-letter {
             color: var(--option-letter);
             font-weight: bold;
@@ -248,8 +247,7 @@
     </div>
 
     <script>
-        // Database 150 Soal Lengkap dari dokumen PDF
-        // Beberapa soal tanpa format ganda yang jelas (17, 67, 79, dll) telah dikonversi ke opsi standar 1, 2, 3.
+        // Database 150 Soal Lengkap
         const quizData = [
             { q: "1. Kegiatan untuk mengenalkan kepada siswa baru tentang guru, kelas, tempatnya belajar, kurikulum, ruang UKS, dan fasilitas sekolah, merupakan pelaksanaan program BK di SD yaitu....", opts: { A: "pengumpulan data", B: "layanan orientasi dan pemberian informasi", C: "bimbingan pengembangan", D: "bimbingan responsif" }, ans: "B" },
             { q: "2. Yang harus diperhatikan dalam perencanaan program bimbingan dan konseling di SD, yaitu tentang tujuan pendidikan dan karakteristik SD diantaranya...", opts: { A: "bahwa semua perencanaan program bimbingan dan konseling seyogianya berlandaskan pada tujuan dan karakteristik pendidikan di SD", B: "hendaknya tujuan perencanaan program bimbingan dan konseling di SD mengikuti rambu-rambu yang telah ditetapkan oleh pemerintah", C: "semua kegiatan yang telah di programkan oleh sekolah hendaknya mengacu pada tujuan utama pemerintah pusat", D: "tujuan pendidikan dan karakteristik SD, dalam perencanaan program bimbingan dan konseling tidak menjadi prioritas utama" }, ans: "A" },
@@ -405,7 +403,7 @@
 
         let currentIndex = 0;
         let score = 0;
-        let userAnswers = new Array(quizData.length).fill(null);
+        let userAnswers = [];
 
         const domQuestion = document.getElementById('question');
         const domOptions = document.getElementById('options');
@@ -417,9 +415,32 @@
         const btnNext = document.getElementById('btn-next');
         const btnCheck = document.getElementById('btn-check');
 
+        // Fungsi untuk mengacak urutan elemen dalam array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Fungsi untuk memulai atau mengulang kuis dari awal
+        function initQuiz() {
+            currentIndex = 0;
+            score = 0;
+            userAnswers = new Array(quizData.length).fill(null);
+            shuffleArray(quizData); // Mengacak soal setiap kali kuis dimulai/diulang
+            loadQuestion();
+            updateNavButtons();
+        }
+
         function loadQuestion() {
             const data = quizData[currentIndex];
-            domQuestion.textContent = data.q;
+            
+            // Menghapus nomor asli dari string (misal: "1. ", "45. ") agar penomoran
+            // di layar menyesuaikan dengan urutan yang sudah diacak secara otomatis.
+            const cleanQuestionText = data.q.replace(/^\d+\.\s*/, '');
+            
+            domQuestion.textContent = `${currentIndex + 1}. ${cleanQuestionText}`;
             domTracker.textContent = `Soal ${currentIndex + 1} dari ${quizData.length}`;
             domScore.textContent = `Skor: ${score}`;
             
@@ -449,7 +470,6 @@
                 }
 
                 const span = document.createElement('span');
-                // Menggunakan class khusus agar huruf opsi dicetak dengan warna MERAH
                 span.innerHTML = `<span class="option-letter">${key}.</span> ${val}`;
                 
                 label.appendChild(radio);
@@ -478,7 +498,6 @@
 
             userAnswers[currentIndex] = answer;
 
-            // Poin default: +10 per jawaban benar
             if (isCorrect) score += 10; 
             
             loadQuestion(); 
@@ -514,7 +533,13 @@
                 loadQuestion();
                 updateNavButtons();
             } else {
+                // Notifikasi kuis selesai
                 alert(`Kuis Selesai! Skor Akhir Anda adalah: ${score} dari Total ${quizData.length * 10}`);
+                
+                // Menawarkan untuk mengulang kuis kembali (dengan urutan acak yang baru)
+                if(confirm("Apakah Anda ingin mengerjakan ulang kuis dengan urutan soal yang baru?")) {
+                    initQuiz();
+                }
             }
         });
 
@@ -526,9 +551,8 @@
             }
         });
 
-        // Inisialisasi Kuis
-        loadQuestion();
-        updateNavButtons();
+        // Inisialisasi Kuis Pertama Kali
+        initQuiz();
     </script>
 </body>
 </html>
